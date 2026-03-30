@@ -1,40 +1,31 @@
-const db = require('../config/mysql')
-const Car = require('../models/carModel');
+const pool = require('../config/mysql');
 
-//Listar
-async function getAllCars() {
-    const [rows] = await db.query('SELECT * FROM carros');
-    return rows.map(row => new Car(row.id, row.modelo, row.marca, row.ano));
-}
-
-//Buscar por ID
-async function getCarById(id) {
-    const [rows] = await db.query('SELECT * FROM carros WHERE id = ?', [id]);
-    return rows.length > 0 ? new Car(rows[0].id, rows[0].modelo, rows[0].marca, rows[0].ano) : null;
-}
-
-//Criar
+// Criar
 async function createCar(car) {
-    const [result] = await db.query('INSERT INTO carros SET ?', car);
-    return new Car(result.insertId, car.modelo, car.marca, car.ano);
+  const [result] = await pool.query(
+    'INSERT INTO carros (modelo, marca, ano) VALUES (?, ?, ?)',
+    [car.modelo, car.marca, car.ano]
+  );
+  return { id: result.insertId, ...car };
 }
 
-//Atualizar
+// Atualizar
 async function updateCar(id, car) {
-    const [result] = await db.query('UPDATE carros SET ? WHERE id = ?', [car, id]);
-    return result.affectedRows > 0;
+  await pool.query(
+    'UPDATE carros SET modelo = ?, marca = ?, ano = ? WHERE id = ?',
+    [car.modelo, car.marca, car.ano, id]
+  );
+  return { id, ...car };
 }
 
-//Deletar
+// DELETE
 async function deleteCar(id) {
-    const [result] = await db.query('DELETE FROM carros WHERE id = ?', [id]);
-    return result.affectedRows > 0;
+  await pool.query('DELETE FROM carros WHERE id = ?', [id]);
+  return { message: 'Carro deletado com sucesso' };
 }
 
 module.exports = {
-    getAllCars,
-    getCarById,
-    createCar,
-    updateCar,
-    deleteCar
+  createCar,
+  updateCar,
+  deleteCar
 };

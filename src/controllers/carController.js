@@ -1,43 +1,51 @@
 const carRepository = require('../repositories/carRepository');
 
-//Listar
-async function listCars(req, res) {
-    const cars = await carRepository.getAllCars();
-    res.json(cars);
-}
-
-//Buscar por ID
-async function getCar(req, res) {
-    const car = await carRepository.getCarById(req.params.id);
-    if (!car) {
-        return res.status(404).json({ erro: "Carro não encontrado" });
-    }
-    res.json(car);
-}
-
-//Criar
+// POST
 async function createCar(req, res) {
-    const car = await carRepository.createCar(req.body);
-    res.status(201).json(car);
+  try {
+    const { modelo, marca, ano } = req.body;
+
+    if (!modelo || !marca || !ano) {
+      return res.status(400).json({ erro: 'Dados incompletos' });
+    }
+
+    const newCar = await carRepository.createCar({ modelo, marca, ano });
+    res.status(201).json(newCar);
+
+  } catch (err) {
+    res.status(500).json({ erro: 'Erro ao criar carro' });
+  }
 }
 
-//Atualizar
+// PUT
 async function updateCar(req, res) {
-    const atualizado = await carRepository.updateCar(req.params.id, req.body);
-    if (!atualizado) {
-        return res.status(404).json({ erro: "Carro não encontrado" });
-    }
-    const updatedCar = await carRepository.getCarById(req.params.id);
+  try {
+    const { id } = req.params;
+    const { modelo, marca, ano } = req.body;
+
+    const updatedCar = await carRepository.updateCar(id, { modelo, marca, ano });
     res.json(updatedCar);
+
+  } catch (err) {
+    res.status(500).json({ erro: 'Erro ao atualizar carro' });
+  }
 }
 
-//Deletar
+// DELETE
 async function deleteCar(req, res) {
-    const deletado = await carRepository.deleteCar(req.params.id);
-    if (!deletado) {
-        return res.status(404).json({ erro: "Carro não encontrado" });
-    }
-    res.status(204).send();
+  try {
+    const { id } = req.params;
+
+    const result = await carRepository.deleteCar(id);
+    res.json(result);
+
+  } catch (err) {
+    res.status(500).json({ erro: 'Erro ao deletar carro' });
+  }
 }
 
-module.exports = { listCars, getCar, createCar, updateCar, deleteCar };
+module.exports = {
+  createCar,
+  updateCar,
+  deleteCar
+};
